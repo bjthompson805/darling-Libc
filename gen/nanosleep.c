@@ -72,7 +72,7 @@ extern int __semwait_signal_nocancel(int cond_sem, int mutex_sem, int timeout, i
 #define	SEMWAIT_SIGNAL	__semwait_signal_nocancel
 #endif /* VARIANT_CANCELABLE */
 
-#ifdef DARLING
+#if defined(DARLING) && !defined(DARLING_NATIVE_KERNEL)
 /*
  * Darling: nothing signals the semaphore nanosleep() waits on, so the wait is a plain timeout. The private
  * __darling_nanosleep() of libsystem_kernel sleeps in the host kernel instead of asking darlingserver to
@@ -96,7 +96,7 @@ nanosleep_now_ns(void)
 int
 nanosleep(const struct timespec *requested_time, struct timespec *remaining_time) {
     int ret;
-#ifdef DARLING
+#if defined(DARLING) && !defined(DARLING_NATIVE_KERNEL)
     uint64_t started = 0;
 #else
     kern_return_t kret;
@@ -117,7 +117,7 @@ nanosleep(const struct timespec *requested_time, struct timespec *remaining_time
     }
 
 
-#ifdef DARLING
+#if defined(DARLING) && !defined(DARLING_NATIVE_KERNEL)
     if (remaining_time != NULL) {
         started = nanosleep_now_ns();
     }
